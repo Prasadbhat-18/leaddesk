@@ -6,8 +6,6 @@ const connectDB = async () => {
     console.log(`[Database] MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error(`[Database Error] ${error.message}`);
-    // Non-zero exit code on initial fail in production, but let's log gracefully
-    process.exit(1);
   }
 };
 

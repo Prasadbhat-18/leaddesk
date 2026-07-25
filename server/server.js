@@ -12,18 +12,20 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
-// Database Connection & Admin Seeding
-connectDB().then(() => {
-  seedAdmin();
-});
+// Connect Database & Seed Admin (non-blocking for fast healthcheck binding)
+connectDB()
+  .then(() => {
+    seedAdmin();
+  })
+  .catch((err) => {
+    console.error('[DB Initial Failure]:', err.message);
+  });
 
 // Production-ready CORS Configuration supporting Netlify and local origins
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, curl, or server-to-server)
       if (!origin) return callback(null, true);
-      // Allow local and any Netlify deployed frontend domain
       return callback(null, true);
     },
     credentials: true,
@@ -37,12 +39,19 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Health Check API
+// Health Check API (must respond 200 immediately for cloud proxy probes)
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'online',
     timestamp: new Date().toISOString(),
     service: 'LeadDesk Mini API'
+  });
+});
+
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'online',
+    message: 'LeadDesk Mini API Service Running'
   });
 });
 
@@ -56,6 +65,6 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`[LeadDesk Server] Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[LeadDesk Server] Server listening on 0.0.0.0:${PORT}`);
 });
