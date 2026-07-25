@@ -33,7 +33,7 @@ const createLead = async (req, res) => {
     console.error('[Create Lead Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to process lead submission. Please try again.'
+      message: error.message || 'Failed to process lead submission. Please try again.'
     });
   }
 };
@@ -47,12 +47,10 @@ const getLeads = async (req, res) => {
 
     const query = {};
 
-    // Filter by status if provided and valid
     if (status && ['New', 'Contacted', 'Closed'].includes(status)) {
       query.status = status;
     }
 
-    // Search by name or email (real-time regex or text search)
     if (search) {
       const searchRegex = new RegExp(search.trim(), 'i');
       query.$or = [{ name: searchRegex }, { email: searchRegex }];
@@ -62,7 +60,6 @@ const getLeads = async (req, res) => {
     const limitNum = parseInt(limit, 10);
     const skip = (pageNum - 1) * limitNum;
 
-    // Fetch leads ordered newest first
     const leads = await Lead.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -84,7 +81,7 @@ const getLeads = async (req, res) => {
     console.error('[Get Leads Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch leads.'
+      message: error.message || 'Failed to fetch leads.'
     });
   }
 };
@@ -126,7 +123,7 @@ const updateLeadStatus = async (req, res) => {
     console.error('[Update Lead Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to update lead status.'
+      message: error.message || 'Failed to update lead status.'
     });
   }
 };
@@ -141,7 +138,6 @@ const getLeadStats = async (req, res) => {
     const contactedLeads = await Lead.countDocuments({ status: 'Contacted' });
     const closedLeads = await Lead.countDocuments({ status: 'Closed' });
 
-    // Recent activity (latest 5 leads)
     const recentLeads = await Lead.find()
       .sort({ createdAt: -1 })
       .limit(5)
@@ -161,7 +157,7 @@ const getLeadStats = async (req, res) => {
     console.error('[Get Stats Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to calculate analytics.'
+      message: error.message || 'Failed to calculate analytics.'
     });
   }
 };
@@ -193,7 +189,7 @@ const exportLeadsCSV = async (req, res) => {
     console.error('[CSV Export Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to export CSV.'
+      message: error.message || 'Failed to export CSV.'
     });
   }
 };
