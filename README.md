@@ -250,6 +250,17 @@ Open your browser at `http://localhost:5173`.
 5. Set Start Command: `npm start`
 6. Configure environment variables (`MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_URL=https://your-vercel-app.vercel.app`).
 
+### Frontend Deployment (Netlify)
+1. Log into **Netlify** (netifly.com) and click **Add new site** &rarr; **Import an existing project**.
+2. Select **GitHub** and authorize your `Prasadbhat-18/leaddesk` repository.
+3. Configure build settings:
+   - **Base directory**: `client`
+   - **Build command**: `npm run build`
+   - **Publish directory**: `client/dist`
+4. Add Environment Variable:
+   - `VITE_API_URL`: `https://your-render-backend.onrender.com/api` (your deployed Express backend API URL).
+5. Click **Deploy Site**. Netlify will use the included `netlify.toml` and `_redirects` rules to support client-side routing on `/admin` and `/login`.
+
 ### Frontend Deployment (Vercel)
 1. Log into **Vercel** and import the repository.
 2. Select `client` directory as root directory.
